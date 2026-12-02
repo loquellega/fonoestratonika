@@ -41,7 +41,7 @@ npm run dist     # en una Mac: escritorio/dist/Fonoestratonika-<versión>-arm64.
 
 ## Compilación en GitHub
 
-`.github/workflows/mac-dmg.yml` compila en `macos-14` cada vez que cambia `index.html` o `escritorio/` en `main`, y deja el `.dmg` en Artifacts. Al crear una etiqueta `v…` desde **Releases**, lo adjunta a ese Release.
+`.github/workflows/mac-dmg.yml` compila en `macos-latest` (Apple Silicon) cada vez que cambia `index.html` o `escritorio/` en `main`, y deja el `.dmg` en Artifacts. Al crear una etiqueta `v…` desde **Releases**, lo adjunta a ese Release.
 
 Para firmar y notarizar más adelante: poner en los secretos del repo el certificado Developer ID (`CSC_LINK`, `CSC_KEY_PASSWORD`) y `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`; quitar `afterPack` y `identity: null` de `package.json` y activar `notarize`.
 
