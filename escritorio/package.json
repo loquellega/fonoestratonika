@@ -1,0 +1,77 @@
+{
+  "name": "fonoestratonika",
+  "productName": "Fonoestratonika",
+  "version": "0.86.0",
+  "description": "Fonoestratonika — instrumento visual y sonoro (app de escritorio con OSC nativo)",
+  "author": "Héctor Cruz Juárez <https://hectorcruz.com.mx>",
+  "homepage": "https://github.com/loquellega/fonoestratonika",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/loquellega/fonoestratonika.git"
+  },
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "dev": "electron .",
+    "web": "node scripts/copiar-web.js",
+    "dist": "node scripts/copiar-web.js && electron-builder --mac dmg --arm64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "mx.com.hectorcruz.fonoestratonika",
+    "productName": "Fonoestratonika",
+    "copyright": "Héctor Cruz Juárez — Colección Alchemy of Meaning",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "osc.js",
+      "web/**",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.music",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "Fonoestratonika-${version}-${arch}.${ext}",
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "Fonoestratonika envía y recibe OSC por la red local (Isadora, TouchDesigner, Resolume…).",
+        "LSApplicationCategoryType": "public.app-category.music"
+      }
+    },
+    "dmg": {
+      "title": "Fonoestratonika ${version}",
+      "background": null,
+      "contents": [
+        {
+          "x": 140,
+          "y": 200
+        },
+        {
+          "x": 400,
+          "y": 200,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "afterPack": "scripts/firma-adhoc.js"
+  }
+}

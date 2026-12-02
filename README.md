@@ -101,6 +101,17 @@ Se ajusta con «armonía» y «color por nota» en la ventana **Nube**, o por `/
 
 **Tabla MIDI y set.** En **Enlace OSC · MIDI**, «ver tabla completa» muestra cada CC, su parámetro y si es aprendido o por defecto. «Guardar set» descarga un archivo `.json` con el MIDI learn, el modo del teclado, el corte, las esquinas del morph, el patrón y todo el sonido. «Cargar set» lo restaura en otra máquina o el día de la función.
 
+## App de Mac (v086)
+
+En `escritorio/` está Fonoestratonika como app de Mac (Electron, Apple Silicon). Usa el mismo `index.html` y agrega:
+
+- **OSC nativo, sin el puente.** En **Enlace OSC · MIDI** aparece «OSC» con dos campos: destinos (`127.0.0.1:1234`, o varios separados por coma) y puerto de entrada (`9001`). Mismas direcciones que el puente.
+- **MIDI** con el permiso ya dado.
+- **Salida limpia** como ventana nativa negra para el proyector.
+- **Tus fotos** en `Documentos/Fonoestratonika/fotos` (menú Archivo → Abrir carpeta de fotos).
+
+El `.dmg` se compila en GitHub Actions (Actions → *App de Mac (.dmg)* → Artifacts, o en Releases). Va firmado ad hoc: la primera vez, en macOS 15, se abre desde Ajustes del Sistema → Privacidad y seguridad → **Abrir de todos modos**. Detalles y desarrollo en [`escritorio/LEEME.md`](escritorio/LEEME.md). Siguiente etapa: salida por Syphon y luego NDI.
+
 ## Correrlo
 
 Es un solo archivo, sin dependencias ni compilación. Para que la carpeta `fotos/` se cargue automáticamente conviene servirlo por HTTP, con el puente o con:
@@ -119,7 +130,8 @@ y abrir `http://localhost:8000/`. Funciona sin conexión (Inter se carga de Goog
 | ![Enlace OSC · MIDI](docs/capturas/04-enlace-osc-midi.png)<br>Enlace OSC · MIDI / OSC · MIDI link | ![Bordón y voz](docs/capturas/05-bordon-voz.png)<br>Bordón y su voz / Drone and its voice | ![MIDI learn](docs/capturas/06-midi-learn.png)<br>MIDI learn |
 | ![Clavos](docs/capturas/07-clavos.png)<br>Clavos: un acorde levanta sus puntos / Pins: a chord lifts its points | ![Modo instrumento](docs/capturas/08-instrumento.png)<br>Modo instrumento (v081) / Instrument mode (v081) | ![Patrón](docs/capturas/09-patron.png)<br>Patrón y armonía desde el teclado / Pattern and keyboard harmony |
 | ![Morph](docs/capturas/10-morph.png)<br>Pad de morph XY / XY morph pad | ![Tabla MIDI](docs/capturas/11-tabla-midi.png)<br>Tabla completa de CC / Full CC table | ![La nube escucha](docs/capturas/12-nube-escucha.png)<br>La nube escucha (v082) / The cloud listens (v082) |
-| ![Armonía y color](docs/capturas/13-armonia-color.png)<br>Armonía y color por nota (v083) / Harmony and colour by note (v083) | ![Ondas](docs/capturas/14-ondas.png)<br>Extensiones que ondulan al bajar (v084) / Extensions waving on release (v084) | |
+| ![Armonía y color](docs/capturas/13-armonia-color.png)<br>Armonía y color por nota (v083) / Harmony and colour by note (v083) | ![Ondas](docs/capturas/14-ondas.png)<br>Extensiones que ondulan al bajar (v084) / Extensions waving on release (v084) | ![App de Mac: enlace](docs/capturas/15-app-mac-enlace.png)<br>App de Mac: OSC nativo (v086) / Mac app: native OSC (v086) |
+| ![App de Mac: salida](docs/capturas/16-app-mac-salida.png)<br>App de Mac: salida limpia (v086) / Mac app: clean output (v086) | | |
 
 ## Estilo
 
@@ -127,6 +139,7 @@ La interfaz sigue el skill [`alchemy-ui`](skills/alchemy-ui/SKILL.md) (tokens y 
 
 ## Versión
 
+v086: app de Mac (Electron) con OSC nativo sin puente, MIDI y salida limpia en ventana nativa; .dmg compilado en GitHub Actions.
 v085: ondas más largas, lentas y amplias, con deslizadores de velocidad y largo de onda (nota de Maximiliano Wille).
 v084: ondas, las extensiones de los clavos ondulan al bajar y la velocity decide la velocidad (idea de Maximiliano Wille).
 v083: une las dos líneas de trabajo (modo instrumento y la nube escucha) y suma armonía: líneas entre zonas, cohesión y temblor según consonancia, tensión por OSC y CC 34, color por nota opcional.
@@ -214,6 +227,10 @@ Made so a musician such as Maximiliano Wille can play Fonoestratonika on stage, 
 - **Waves (v084):** an idea by Maximiliano Wille. Each pin's extension undulates while the pin falls back (the note's release). Note velocity sets the wave speed; base and tip stay still. Since v085 the wave is long, slow and wide, organic rather than a buzz; harder notes reach further and sway faster. Choose straight, waves on release or always, plus amount, speed and wavelength, in the **Nube** window or via `/fono/pinWave 0–2` and `/fono/pinWaveA`.
 - **MIDI table and set:** in the OSC · MIDI link window, "full table" lists every CC; "save set" downloads a `.json` with MIDI learn, keyboard mode, split, morph corners, pattern and the whole sound; "load set" restores it.
 
+### Mac app (v086)
+
+`escritorio/` holds Fonoestratonika as a Mac app (Electron, Apple Silicon), loading the same `index.html` plus: **native OSC without the bridge** (targets and input port in the OSC · MIDI link window, same addresses as the bridge), **MIDI** permission granted, the **clean output** as a native black window, and **your photos** in `Documents/Fonoestratonika/fotos`. The `.dmg` is built by GitHub Actions (Artifacts or Releases). It is ad-hoc signed: on macOS 15, open it the first time from System Settings → Privacy & Security → **Open Anyway**. See [`escritorio/LEEME.md`](escritorio/LEEME.md). Next: Syphon output, then NDI.
+
 ### Run it
 
 Single file, no dependencies or build step. To auto-load `fotos/`, serve it over HTTP, with the bridge or with:
@@ -230,6 +247,7 @@ The UI follows the [`alchemy-ui`](skills/alchemy-ui/SKILL.md) skill (reusable to
 
 ### Version
 
+v086: Mac app (Electron) with native OSC (no bridge), MIDI and a native clean-output window; .dmg built on GitHub Actions.
 v085: longer, slower, wider waves with speed and wavelength sliders (note by Maximiliano Wille).
 v084: waves, pin extensions undulate on release with speed set by velocity (idea by Maximiliano Wille).
 v083: merges both lines of work (instrument mode and the listening cloud) and adds harmony: lines between zones, cohesion and tremble by consonance, tension over OSC and CC 34, optional colour by note.

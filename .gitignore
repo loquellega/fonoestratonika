@@ -6,3 +6,7 @@ node_modules/
 fotos/*.jpg
 fotos/*.jpeg
 fotos/*.png
+# app de escritorio
+escritorio/node_modules/
+escritorio/dist/
+escritorio/web/
