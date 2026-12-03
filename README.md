@@ -109,8 +109,9 @@ En `escritorio/` está Fonoestratonika como app de Mac (Electron, Apple Silicon)
 - **MIDI** con el permiso ya dado.
 - **Salida limpia** como ventana nativa negra para el proyector.
 - **Tus fotos** en `Documentos/Fonoestratonika/fotos` (menú Archivo → Abrir carpeta de fotos).
+- **Syphon (v087)**: la salida limpia se publica como servidor **«Fonoestratonika»** para Isadora, Resolume o MadMapper. En la fila Syphon de **Enlace OSC · MIDI** se elige el tamaño (1280×720, 1920×1080, 3840×2160 o el de la ventana) y se pulsa publicar.
 
-El `.dmg` se compila en GitHub Actions (Actions → *App de Mac (.dmg)* → Artifacts, o en Releases). Va firmado ad hoc: la primera vez, en macOS 15, se abre desde Ajustes del Sistema → Privacidad y seguridad → **Abrir de todos modos**. Detalles y desarrollo en [`escritorio/LEEME.md`](escritorio/LEEME.md). Siguiente etapa: salida por Syphon y luego NDI.
+El `.dmg` se compila en GitHub Actions (Actions → *App de Mac (.dmg)* → Artifacts, o en Releases). Va firmado ad hoc: la primera vez, en macOS 15, se abre desde Ajustes del Sistema → Privacidad y seguridad → **Abrir de todos modos**. Detalles y desarrollo en [`escritorio/LEEME.md`](escritorio/LEEME.md). Siguiente etapa: NDI.
 
 ## Correrlo
 
@@ -131,7 +132,7 @@ y abrir `http://localhost:8000/`. Funciona sin conexión (Inter se carga de Goog
 | ![Clavos](docs/capturas/07-clavos.png)<br>Clavos: un acorde levanta sus puntos / Pins: a chord lifts its points | ![Modo instrumento](docs/capturas/08-instrumento.png)<br>Modo instrumento (v081) / Instrument mode (v081) | ![Patrón](docs/capturas/09-patron.png)<br>Patrón y armonía desde el teclado / Pattern and keyboard harmony |
 | ![Morph](docs/capturas/10-morph.png)<br>Pad de morph XY / XY morph pad | ![Tabla MIDI](docs/capturas/11-tabla-midi.png)<br>Tabla completa de CC / Full CC table | ![La nube escucha](docs/capturas/12-nube-escucha.png)<br>La nube escucha (v082) / The cloud listens (v082) |
 | ![Armonía y color](docs/capturas/13-armonia-color.png)<br>Armonía y color por nota (v083) / Harmony and colour by note (v083) | ![Ondas](docs/capturas/14-ondas.png)<br>Extensiones que ondulan al bajar (v084) / Extensions waving on release (v084) | ![App de Mac: enlace](docs/capturas/15-app-mac-enlace.png)<br>App de Mac: OSC nativo (v086) / Mac app: native OSC (v086) |
-| ![App de Mac: salida](docs/capturas/16-app-mac-salida.png)<br>App de Mac: salida limpia (v086) / Mac app: clean output (v086) | | |
+| ![App de Mac: salida](docs/capturas/16-app-mac-salida.png)<br>App de Mac: salida limpia (v086) / Mac app: clean output (v086) | ![App de Mac: Syphon](docs/capturas/17-app-mac-syphon.png)<br>App de Mac: Syphon (v087) / Mac app: Syphon (v087) | |
 
 ## Estilo
 
@@ -139,6 +140,7 @@ La interfaz sigue el skill [`alchemy-ui`](skills/alchemy-ui/SKILL.md) (tokens y 
 
 ## Versión
 
+v087: Syphon en la app de Mac, la salida limpia como servidor «Fonoestratonika» (probado con un cliente Syphon real en GitHub Actions).
 v086: app de Mac (Electron) con OSC nativo sin puente, MIDI y salida limpia en ventana nativa; .dmg compilado en GitHub Actions.
 v085: ondas más largas, lentas y amplias, con deslizadores de velocidad y largo de onda (nota de Maximiliano Wille).
 v084: ondas, las extensiones de los clavos ondulan al bajar y la velocity decide la velocidad (idea de Maximiliano Wille).
@@ -229,7 +231,7 @@ Made so a musician such as Maximiliano Wille can play Fonoestratonika on stage, 
 
 ### Mac app (v086)
 
-`escritorio/` holds Fonoestratonika as a Mac app (Electron, Apple Silicon), loading the same `index.html` plus: **native OSC without the bridge** (targets and input port in the OSC · MIDI link window, same addresses as the bridge), **MIDI** permission granted, the **clean output** as a native black window, and **your photos** in `Documents/Fonoestratonika/fotos`. The `.dmg` is built by GitHub Actions (Artifacts or Releases). It is ad-hoc signed: on macOS 15, open it the first time from System Settings → Privacy & Security → **Open Anyway**. See [`escritorio/LEEME.md`](escritorio/LEEME.md). Next: Syphon output, then NDI.
+`escritorio/` holds Fonoestratonika as a Mac app (Electron, Apple Silicon), loading the same `index.html` plus: **native OSC without the bridge** (targets and input port in the OSC · MIDI link window, same addresses as the bridge), **MIDI** permission granted, the **clean output** as a native black window, **your photos** in `Documents/Fonoestratonika/fotos`, and **Syphon (v087)**: the clean output is published as the Syphon server **"Fonoestratonika"** for Isadora, Resolume or MadMapper (size and publish button in the OSC · MIDI link window). The `.dmg` is built by GitHub Actions (Artifacts or Releases). It is ad-hoc signed: on macOS 15, open it the first time from System Settings → Privacy & Security → **Open Anyway**. See [`escritorio/LEEME.md`](escritorio/LEEME.md). Next: NDI.
 
 ### Run it
 
@@ -247,6 +249,7 @@ The UI follows the [`alchemy-ui`](skills/alchemy-ui/SKILL.md) skill (reusable to
 
 ### Version
 
+v087: Syphon in the Mac app, the clean output as the "Fonoestratonika" server (tested with a real Syphon client on GitHub Actions).
 v086: Mac app (Electron) with native OSC (no bridge), MIDI and a native clean-output window; .dmg built on GitHub Actions.
 v085: longer, slower, wider waves with speed and wavelength sliders (note by Maximiliano Wille).
 v084: waves, pin extensions undulate on release with speed set by velocity (idea by Maximiliano Wille).
@@ -260,6 +263,8 @@ v078: OSC · MIDI link (send and receive) and OSC bridge.
 ---
 
 ## Créditos / Credits
+
+Syphon en la app de Mac con [node-syphon](https://github.com/benoitlahoz/node-syphon) de Benoît Lahoz (MIT) y [Syphon](https://syphon.github.io). / Syphon in the Mac app via node-syphon by Benoît Lahoz (MIT) and Syphon.
 
 Diseño, investigación y desarrollo: Héctor Cruz Juárez — https://hectorcruz.com.mx  
 Colección Alchemy of Meaning.
