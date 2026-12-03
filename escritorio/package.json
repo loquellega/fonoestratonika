@@ -51,7 +51,7 @@
       "identity": null,
       "hardenedRuntime": false,
       "gatekeeperAssess": false,
-      "artifactName": "Fonoestratonika-${version}-${arch}.${ext}",
+      "artifactName": "Fonoestratonika-mac-${arch}.${ext}",
       "extendInfo": {
         "NSLocalNetworkUsageDescription": "Fonoestratonika envía y recibe OSC por la red local (Isadora, TouchDesigner, Resolume…).",
         "LSApplicationCategoryType": "public.app-category.music"

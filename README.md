@@ -1,10 +1,19 @@
-# Fonoestratonika · OSC · MIDI
+# Fonoestratonika
 
 **Español** · [English](#english)
 
+<p align="center">
+  <a href="https://github.com/loquellega/fonoestratonika/releases/latest/download/Fonoestratonika-mac-arm64.dmg"><img src="https://img.shields.io/badge/Descargar_para_Mac-Apple_Silicon_·_.dmg-9cd63e?style=for-the-badge&logo=apple&logoColor=black&labelColor=000000" alt="Descargar Fonoestratonika para Mac" height="64"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/loquellega/fonoestratonika/releases"><img src="https://img.shields.io/badge/Todas_las_versiones-Releases-ffffff?style=for-the-badge&labelColor=000000" alt="Todas las versiones" height="40"></a>
+  <a href="https://github.com/loquellega/fonoestratonika/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/Versión_web-.zip-bbbbbb?style=for-the-badge&labelColor=000000" alt="Descargar la versión web" height="40"></a>
+</p>
+<p align="center"><sub>App de Mac para Apple Silicon (M1, M2, M3…), con OSC, MIDI y Syphon · La versión web corre en Chrome o Edge: descomprime y sírvela por HTTP (ver <a href="#correrlo">Correrlo</a>).</sub></p>
+
 ![Fonoestratonika v081 en modo instrumento](docs/capturas/08-instrumento.png)
 
-> **Variante instrumento.** Este repo es la versión de Fonoestratonika pensada para que un músico la toque en vivo (morph XY, armonía desde el teclado, patrón tipo arpegiador y set de MIDI en archivo). Parte de la v080 de [loquellega/fonoestratonika](https://github.com/loquellega/fonoestratonika). Idea impulsada por Maximiliano Wille.
+> **Repo principal de Fonoestratonika.** Desde la v083 reúne aquí la versión web, el modo instrumento para tocarla en vivo con MIDI y OSC (morph XY, armonía desde el teclado, patrón tipo arpegiador y set de MIDI en archivo; idea impulsada por Maximiliano Wille, que antes vivía en `Fonoestratonika-OSC-MIDI`) y, desde la v086, la app de Mac con Syphon.
 
 Artefacto web de la colección **Alchemy of Meaning (Alquimia del Significado)**. Convierte fotografías en una nube de puntos en 3D y la lee con un barrido que genera sonido: luminosidad, bordes, color y posición se traducen en notas, timbres, un bordón continuo y un espectro visible. Puede funcionar solo (Autopilot) como instalación permanente, o tocarse como instrumento con el tacto, un teclado MIDI o desde Isadora y TouchDesigner por OSC.
 
@@ -154,6 +163,17 @@ v078: enlace OSC · MIDI (envía y recibe) y puente OSC.
 ---
 
 ## English
+
+<p align="center">
+  <a href="https://github.com/loquellega/fonoestratonika/releases/latest/download/Fonoestratonika-mac-arm64.dmg"><img src="https://img.shields.io/badge/Download_for_Mac-Apple_Silicon_·_.dmg-9cd63e?style=for-the-badge&logo=apple&logoColor=black&labelColor=000000" alt="Download Fonoestratonika for Mac" height="64"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/loquellega/fonoestratonika/releases"><img src="https://img.shields.io/badge/All_versions-Releases-ffffff?style=for-the-badge&labelColor=000000" alt="All versions" height="40"></a>
+  <a href="https://github.com/loquellega/fonoestratonika/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/Web_version-.zip-bbbbbb?style=for-the-badge&labelColor=000000" alt="Download the web version" height="40"></a>
+</p>
+<p align="center"><sub>Mac app for Apple Silicon (M1, M2, M3…), with OSC, MIDI and Syphon · The web version runs in Chrome or Edge: unzip and serve it over HTTP (see <a href="#run-it">Run it</a>).</sub></p>
+
+> **Main Fonoestratonika repo.** Since v083 it brings together the web version, the instrument mode for live play with MIDI and OSC (XY morph, harmony from the keyboard, arpeggiator-like pattern and MIDI set file; an idea driven by Maximiliano Wille, formerly in `Fonoestratonika-OSC-MIDI`) and, since v086, the Mac app with Syphon.
 
 A web artefact from the **Alchemy of Meaning (Alquimia del Significado)** collection. It turns photographs into a 3D point cloud and reads it with a sweep that generates sound. Luminosity, edges, colour and position become notes, timbres, a continuous drone and a live spectrum. It can run unattended (Autopilot) as a permanent installation, or be played as an instrument by touch, with a MIDI keyboard, or from Isadora and TouchDesigner over OSC.
 
