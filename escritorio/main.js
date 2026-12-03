@@ -143,7 +143,15 @@ function syFrame(image) {
   const t0 = process.hrtime.bigint();
   const { width, height } = image.getSize();
   if (!width || !height) return;
-  const buf = image.toBitmap(); /* BGRA, width*4 bytes por fila */
+  let buf = image.toBitmap(); /* BGRA, width*4 bytes por fila */
+  if (buf.byteOffset & 3) buf = Buffer.from(buf); /* alinear para leer de 4 en 4 bytes */
+  /* node-syphon (Metal) sube los datos como RGBA: intercambiar rojo y azul en el mismo búfer.
+     En little-endian cada píxel BGRA es 0xAARRGGBB; queda 0xAABBGGRR. */
+  const px = new Uint32Array(buf.buffer, buf.byteOffset, buf.length >>> 2);
+  for (let i = 0, n = px.length; i < n; i++) {
+    const x = px[i];
+    px[i] = (x & 0xff00ff00) | ((x >>> 16) & 0xff) | ((x & 0xff) << 16);
+  }
   try {
     SY.server.publishImageData(new Uint8ClampedArray(buf.buffer, buf.byteOffset, buf.length),
       { x: 0, y: 0, width, height }, { width, height }, false);

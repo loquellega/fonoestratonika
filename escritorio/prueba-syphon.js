@@ -33,7 +33,7 @@ module.exports = function ({ app, win, SY, syStatus, getOut }) {
         const s = document.querySelector('#bStart'); if (s) s.click();
         const sel = document.querySelector('#lkSyRes'), b = document.querySelector('#lkSy');
         if (!sel || !b) return 'sin controles de Syphon';
-        sel.value = '1920x1080'; sel.dispatchEvent(new Event('change'));
+        sel.value = '1280x720'; sel.dispatchEvent(new Event('change'));
         if (b.getAttribute('aria-pressed') !== 'true') b.click();
         return 'ok';
       })()`, true);
@@ -53,9 +53,10 @@ module.exports = function ({ app, win, SY, syStatus, getOut }) {
       if (!SY.server) { paso('no hay servidor Syphon: ' + SY.error); return fin(1); }
       paso('servidor: ' + JSON.stringify(SY.server.description));
 
-      const client = new SY.lib.SyphonMetalClient(SY.server.description);
+      /* el cliente nativo pide también la versión del diccionario (0 en Syphon) */
+      const client = new SY.lib.SyphonMetalClient({ SyphonServerDescriptionDictionaryVersionKey: 0, ...SY.server.description });
       let n = 0, last = null;
-      client.on('frame', f => { n++; last = f; });
+      client.on('data', f => { n++; last = f; });
       await wait(5000);
       R.cliente = { cuadros: n, fps: +(n / 5).toFixed(1) };
       R.servidor = syStatus();
@@ -66,13 +67,19 @@ module.exports = function ({ app, win, SY, syStatus, getOut }) {
         const px = (x, y) => { const i = (Math.floor(y) * w + Math.floor(x)) * 4; return [b[i], b[i + 1], b[i + 2], b[i + 3]]; };
         R.cliente.pixel_arriba_izq = px(w * 0.1, h * 0.1);
         R.cliente.pixel_abajo_der = px(w * 0.9, h * 0.9);
-        R.cliente.nota = 'bytes en el orden del búfer; si es BGRA el rojo se ve como [0,0,255,255]';
-        fs.writeFileSync(path.join(dir, 'cuadro-syphon.png'), nativeImage.createFromBitmap(b, { width: w, height: h }).toPNG());
+        /* el cliente Metal de node-syphon entrega RGBA: rojo arriba a la izquierda = [255,0,0], verde abajo a la derecha = [0,255,0] */
+        const cerca = (p, rgb) => rgb.every((v, i) => Math.abs(p[i] - v) < 40);
+        R.cliente.color_ok = cerca(R.cliente.pixel_arriba_izq, [255, 0, 0]) && cerca(R.cliente.pixel_abajo_der, [0, 255, 0]);
+        R.cliente.rojo_azul_cambiados = cerca(R.cliente.pixel_arriba_izq, [0, 0, 255]);
+        R.cliente.de_cabeza = cerca(R.cliente.pixel_arriba_izq, [0, 255, 0]) || cerca(R.cliente.pixel_abajo_der, [255, 0, 0]);
+        const bgra = Buffer.from(b); /* a BGRA para guardar el PNG */
+        for (let i = 0; i < bgra.length; i += 4) { const t = bgra[i]; bgra[i] = bgra[i + 2]; bgra[i + 2] = t; }
+        fs.writeFileSync(path.join(dir, 'cuadro-syphon.png'), nativeImage.createFromBitmap(bgra, { width: w, height: h }).toPNG());
       }
       const cap = await out.webContents.capturePage();
       fs.writeFileSync(path.join(dir, 'ventana-salida.png'), cap.toPNG());
       try { client.dispose(); } catch (e) { }
-      fin(n > 0 ? 0 : 1);
+      fin(n > 0 && R.cliente.color_ok ? 0 : 1);
     } catch (e) {
       paso('error: ' + (e && e.stack || e));
       fin(1);
@@ -97,7 +104,7 @@ module.exports.falso = (() => {
   }
   class SyphonMetalClient {
     constructor(desc) { this.s = servers.get(desc.SyphonServerDescriptionUUIDKey); this.fns = []; this.h = f => this.fns.forEach(fn => fn(f)); if (this.s) this.s.clients.add(this.h); }
-    on(ch, fn) { if (ch === 'frame') this.fns.push(fn); }
+    on(ch, fn) { if (ch === 'data' || ch === 'frame') this.fns.push(fn); }
     dispose() { if (this.s) this.s.clients.delete(this.h); }
   }
   return { SyphonMetalServer, SyphonMetalClient };
