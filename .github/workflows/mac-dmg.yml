@@ -53,3 +53,26 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: escritorio/dist/*.dmg
+
+      # Syphon real: la app se abre sola, publica la salida limpia y un cliente Syphon la recibe
+      - name: Revisar Syphon dentro de la app
+        run: |
+          U=dist/mac-arm64/Fonoestratonika.app/Contents/Resources/app.asar.unpacked/node_modules/node-syphon/dist
+          ls "$U/bin" "$U/Frameworks"
+          otool -L "$U/bin/syphon.node" | head -5
+          codesign --verify --deep --strict dist/mac-arm64/Fonoestratonika.app && echo "firma ad hoc válida"
+
+      - name: Prueba de Syphon (cliente real)
+        run: |
+          mkdir -p "$RUNNER_TEMP/prueba-syphon"
+          FONO_PRUEBA_SYPHON="$RUNNER_TEMP/prueba-syphon" ./dist/mac-arm64/Fonoestratonika.app/Contents/MacOS/Fonoestratonika 2>&1 | grep -v "^\[.*:ERROR:" || true
+          cat "$RUNNER_TEMP/prueba-syphon/resultado.json"
+          grep -q '"ok": true' "$RUNNER_TEMP/prueba-syphon/resultado.json"
+
+      - name: Subir resultados de la prueba
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prueba-syphon
+          path: ${{ runner.temp }}/prueba-syphon
+          if-no-files-found: warn

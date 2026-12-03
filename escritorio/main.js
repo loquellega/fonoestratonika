@@ -5,13 +5,15 @@
   - Permiso de Web MIDI concedido (sin SysEx).
   - La ventana de salida limpia como ventana nativa, sin barra ni HUD, que no se frena en segundo plano.
   - Fotos propias desde ~/Documents/Fonoestratonika/fotos (listado.txt + imágenes).
-  Siguiente etapa: servidor Syphon con la salida limpia (ver LEEME.md).
+  - Syphon (v087): la ventana de salida limpia se captura aquí (beginFrameSubscription, asíncrono,
+    sin frenar la página) y se publica como servidor Syphon «Fonoestratonika» con node-syphon (Metal).
+  Siguiente etapa: NDI (ver LEEME.md).
 
   Diseño, investigación y desarrollo: Héctor Cruz Juárez — https://hectorcruz.com.mx
   Colección Alchemy of Meaning. Licencia GPL-3.0-or-later.
 */
 'use strict';
-const { app, BrowserWindow, Menu, ipcMain, protocol, net, session, shell, dialog } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, protocol, net, session, shell, dialog, screen } = require('electron');
 const path = require('path'), fs = require('fs'), dgram = require('dgram');
 const { pathToFileURL } = require('url');
 const { encode, decode } = require('./osc.js');
@@ -28,7 +30,7 @@ protocol.registerSchemesAsPrivileged([{
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
-let win = null;
+let win = null, outWin = null;
 
 /* ---------- archivos: fono://app/… ---------- */
 function resolveFile(urlPath) {
@@ -119,6 +121,78 @@ ipcMain.handle('osc:config', (e, cfg) => oscConfig(cfg));
 ipcMain.on('osc:send', (e, json) => oscSend(json));
 ipcMain.on('osc:stop', () => oscStop());
 
+/* ---------- Syphon: la salida limpia como servidor «Fonoestratonika» ---------- */
+const SY = { lib: undefined, server: null, on: false, size: '1920x1080', capturing: false,
+  frames: 0, fps: 0, w: 0, h: 0, ms: 0, error: '', timer: null };
+function syLib() {
+  if (SY.lib !== undefined) return SY.lib;
+  SY.lib = null;
+  if (process.env.FONO_SYPHON_FALSO) return (SY.lib = require('./prueba-syphon.js').falso);
+  if (process.platform !== 'darwin') { SY.error = 'Syphon solo existe en macOS'; return null; }
+  try { SY.lib = require('node-syphon'); }
+  catch (e) { SY.error = 'no pude cargar Syphon: ' + e.message.split('\n')[0]; console.error('[syphon]', e); }
+  return SY.lib;
+}
+function syStatus() {
+  return { available: !!syLib(), on: SY.on, capturing: SY.capturing, w: SY.w, h: SY.h, fps: SY.fps,
+    clients: !!(SY.server && SY.server.hasClients), ms: +SY.ms.toFixed(2), error: SY.error };
+}
+function sySend() { if (win && !win.isDestroyed()) win.webContents.send('syphon:status', syStatus()); }
+function syFrame(image) {
+  if (!SY.on || !SY.server) return;
+  const t0 = process.hrtime.bigint();
+  const { width, height } = image.getSize();
+  if (!width || !height) return;
+  const buf = image.toBitmap(); /* BGRA, width*4 bytes por fila */
+  try {
+    SY.server.publishImageData(new Uint8ClampedArray(buf.buffer, buf.byteOffset, buf.length),
+      { x: 0, y: 0, width, height }, { width, height }, false);
+  } catch (e) { SY.error = 'error al publicar: ' + e.message; return; }
+  SY.w = width; SY.h = height; SY.frames++;
+  SY.ms = SY.ms * 0.9 + Number(process.hrtime.bigint() - t0) / 1e6 * 0.1;
+}
+/* ajusta la ventana de salida para que mida esos píxeles (en Retina, la mitad en puntos) */
+function sySize() {
+  const m = /^(\d+)x(\d+)$/.exec(SY.size);
+  if (!m || !outWin || outWin.isDestroyed() || outWin.isFullScreen()) return;
+  const sf = screen.getDisplayMatching(outWin.getBounds()).scaleFactor || 1;
+  outWin.setContentSize(Math.round(+m[1] / sf), Math.round(+m[2] / sf));
+}
+function syAttach() {
+  if (!SY.on || SY.capturing || !outWin || outWin.isDestroyed()) return;
+  sySize();
+  outWin.webContents.beginFrameSubscription(false, syFrame);
+  SY.capturing = true;
+}
+function syDetach() {
+  if (SY.capturing && outWin && !outWin.isDestroyed()) { try { outWin.webContents.endFrameSubscription(); } catch (e) { } }
+  SY.capturing = false; SY.w = SY.h = SY.fps = 0;
+}
+function syStart(opts) {
+  const lib = syLib();
+  if (!lib) { sySend(); return syStatus(); }
+  if (opts && typeof opts.size === 'string') SY.size = opts.size;
+  if (!SY.server) {
+    try { SY.server = new lib.SyphonMetalServer('Fonoestratonika'); SY.error = ''; }
+    catch (e) { SY.error = 'no pude crear el servidor: ' + e.message; sySend(); return syStatus(); }
+  }
+  SY.on = true;
+  if (SY.capturing) sySize(); else syAttach();
+  if (!SY.timer) SY.timer = setInterval(() => { SY.fps = SY.capturing ? SY.frames : 0; SY.frames = 0; sySend(); }, 1000);
+  sySend();
+  return syStatus();
+}
+function syStop() {
+  syDetach(); SY.on = false;
+  if (SY.server) { try { SY.server.dispose(); } catch (e) { } SY.server = null; }
+  if (SY.timer) { clearInterval(SY.timer); SY.timer = null; }
+  sySend();
+  return syStatus();
+}
+ipcMain.handle('syphon:start', (e, opts) => syStart(opts));
+ipcMain.handle('syphon:stop', () => syStop());
+ipcMain.handle('syphon:status', () => syStatus());
+
 /* ---------- carpeta de fotos ---------- */
 function openFotos() {
   try {
@@ -158,10 +232,18 @@ function createWindow() {
     if (/^https?:/i.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
+  win.webContents.on('did-create-window', (child, { frameName }) => {
+    if (frameName !== 'fonoestratonika_out') return;
+    outWin = child;
+    syAttach();
+    child.on('closed', () => { if (outWin === child) { outWin = null; SY.capturing = false; SY.w = SY.h = SY.fps = 0; sySend(); } });
+  });
+  /* al recargar la página, la salida limpia se cierra: Syphon espera la nueva */
+  win.webContents.on('did-start-navigation', (e) => { if (e.isMainFrame && !e.isSameDocument) syDetach(); });
   win.webContents.on('will-navigate', (e, url) => {
     if (!url.startsWith(SCHEME + '://')) { e.preventDefault(); if (/^https?:/i.test(url)) shell.openExternal(url); }
   });
-  win.on('closed', () => { win = null; oscStop(); });
+  win.on('closed', () => { win = null; oscStop(); syStop(); });
   win.loadURL(SCHEME + '://app/index.html');
 }
 
@@ -191,10 +273,11 @@ app.whenReady().then(() => {
   registerPermissions();
   buildMenu();
   createWindow();
+  if (process.env.FONO_PRUEBA_SYPHON) require('./prueba-syphon.js')({ app, win, SY, syStatus, getOut: () => outWin });
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
 });
 app.on('window-all-closed', () => {
-  oscStop();
+  oscStop(); syStop();
   if (O.tx) { try { O.tx.close(); } catch (e) { } O.tx = null; }
   app.quit();
 });

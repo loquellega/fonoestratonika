@@ -1,8 +1,8 @@
 {
   "name": "fonoestratonika",
   "productName": "Fonoestratonika",
-  "version": "0.86.0",
-  "description": "Fonoestratonika — instrumento visual y sonoro (app de escritorio con OSC nativo)",
+  "version": "0.87.0",
+  "description": "Fonoestratonika — instrumento visual y sonoro (app de escritorio con OSC nativo y Syphon)",
   "author": "Héctor Cruz Juárez <https://hectorcruz.com.mx>",
   "homepage": "https://github.com/loquellega/fonoestratonika",
   "repository": {
@@ -33,6 +33,7 @@
       "main.js",
       "preload.js",
       "osc.js",
+      "prueba-syphon.js",
       "web/**",
       "package.json"
     ],
@@ -72,6 +73,13 @@
         }
       ]
     },
-    "afterPack": "scripts/firma-adhoc.js"
+    "afterPack": "scripts/firma-adhoc.js",
+    "asarUnpack": [
+      "node_modules/node-syphon/**"
+    ],
+    "npmRebuild": false
+  },
+  "dependencies": {
+    "node-syphon": "^1.5.5"
   }
 }
