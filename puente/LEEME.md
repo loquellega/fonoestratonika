@@ -22,7 +22,7 @@ El puente también sirve la app. Desde un iPad en la misma red, abre la IP que m
 |---|---|---|
 | `--ws` | puerto de la app y del WebSocket | 8080 |
 | `--out` | destino(s) OSC `host:puerto`, separados por coma | 127.0.0.1:1234 (Isadora) |
-| `--origen` | otra(s) página(s) que pueden conectarse (p. ej. `https://hectorcruz.com.mx`); `*` acepta cualquiera | solo la app del puente, esta computadora y la red local (incluye Tailscale) |
+| `--origen` | otra(s) página(s) que pueden conectarse (p. ej. `https://hectorcruz.com.mx`); `*` acepta cualquiera. Un `index.html` abierto como archivo (`file://`) llega como `null`: ábrelo desde el puente o usa `--origen null` | solo la app del puente, esta computadora y la red local (incluye Tailscale) |
 | `--local` | solo esta computadora: no escucha a la red | apagado |
 | `--in` | puerto UDP donde escucha OSC | 9001 |
 | `--ver` | muestra cada mensaje en la terminal | — |

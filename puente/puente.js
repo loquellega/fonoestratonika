@@ -59,12 +59,13 @@ function hostLocal(h, red) {
   return h.endsWith('.local') || /^10\./.test(h) || /^192\.168\./.test(h) ||
     /^172\.(1[6-9]|2\d|3[01])\./.test(h) || /^169\.254\./.test(h) || /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(h) /* Tailscale */ || /^f[cd][0-9a-f]{2}:/.test(h) || /^fe80:/.test(h);
 }
-function origenConfiable(origen, hostPeticion) {
+function origenConfiable(origen) {
   if (!origen) return true;                                  // programas, no un navegador
   if (ORIGENES.has('*') || ORIGENES.has(origen)) return true;
   let u; try { u = new URL(origen); } catch (e) { return false; }
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
-  if (hostPeticion && u.host.toLowerCase() === String(hostPeticion).toLowerCase()) return true; // la app que sirve el puente
+  /* la app que sirve el puente entra por aquí (localhost, IP local o .local). No basta con que Origin
+     coincida con Host: un dominio ajeno que apunte a esta computadora (DNS rebinding) traería ambos iguales. */
   return hostLocal(u.hostname, !A.local);
 }
 
@@ -203,7 +204,7 @@ function parseFrames(c) {
 }
 server.on('upgrade', (req, sock) => {
   const origen = req.headers.origin;
-  if (!origenConfiable(origen, req.headers.host)) {
+  if (!origenConfiable(origen)) {
     console.warn(`rechazada una página de ${origen} (agrega --origen ${origen} si es tuya)`);
     sock.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
     return;
