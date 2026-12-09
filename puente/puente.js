@@ -21,7 +21,14 @@
     --out   destino(s) OSC host:puerto, separados por coma (127.0.0.1:1234, el puerto por defecto de Isadora)
     --in    puerto UDP donde escucha OSC entrante (9001)
     --root  carpeta que se sirve por HTTP (la carpeta de arriba de este archivo)
+    --origen  otra(s) página(s) que pueden conectarse, separadas por coma
+            (p. ej. https://hectorcruz.com.mx); '*' acepta cualquiera
+    --local solo esta computadora (no escucha a la red)
     --ver   muestra en consola cada mensaje
+
+  Seguridad: cualquier página abierta en el navegador puede intentar abrir un WebSocket
+  a este puente. Solo se aceptan la app que sirve el propio puente, páginas de esta
+  computadora y de la red local, y las de --origen.
 
   Diseño, investigación y desarrollo: Héctor Cruz Juárez — https://hectorcruz.com.mx
   Colección Alchemy of Meaning. Licencia GPL-3.0-or-later.
@@ -30,10 +37,11 @@
 const http = require('http'), dgram = require('dgram'), crypto = require('crypto');
 const fs = require('fs'), path = require('path'), os = require('os');
 
-const A = { ws: '8080', out: '127.0.0.1:1234', in: '9001', root: path.join(__dirname, '..'), ver: false };
+const A = { ws: '8080', out: '127.0.0.1:1234', in: '9001', root: path.join(__dirname, '..'), origen: '', ver: false, local: false };
 for (let i = 2; i < process.argv.length; i++) {
   const k = process.argv[i].replace(/^--/, '');
   if (k === 'ver') { A.ver = true; continue; }
+  if (k === 'local') { A.local = true; continue; }
   if (k in A && process.argv[i + 1] !== undefined) A[k] = process.argv[++i];
 }
 const targets = A.out.split(',').map(s => {
@@ -41,6 +49,24 @@ const targets = A.out.split(',').map(s => {
   return { host: s.slice(0, i).trim(), port: +s.slice(i + 1) };
 }).filter(t => t.host && t.port > 0);
 const ROOT = path.resolve(A.root);
+const ORIGENES = new Set(A.origen.split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean));
+
+/* ---------- seguridad: de qué páginas se aceptan conexiones ---------- */
+function hostLocal(h, red) {
+  h = String(h || '').replace(/^\[|\]$/g, '').toLowerCase();
+  if (h === 'localhost' || h.endsWith('.localhost') || h === '::1' || /^127\./.test(h)) return true;
+  if (!red) return false;
+  return h.endsWith('.local') || /^10\./.test(h) || /^192\.168\./.test(h) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(h) || /^169\.254\./.test(h) || /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(h) /* Tailscale */ || /^f[cd][0-9a-f]{2}:/.test(h) || /^fe80:/.test(h);
+}
+function origenConfiable(origen, hostPeticion) {
+  if (!origen) return true;                                  // programas, no un navegador
+  if (ORIGENES.has('*') || ORIGENES.has(origen)) return true;
+  let u; try { u = new URL(origen); } catch (e) { return false; }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+  if (hostPeticion && u.host.toLowerCase() === String(hostPeticion).toLowerCase()) return true; // la app que sirve el puente
+  return hostLocal(u.hostname, !A.local);
+}
 
 /* ---------- OSC ---------- */
 const pad4 = n => (4 - (n % 4)) % 4;
@@ -126,7 +152,8 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
   '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
   '.gif': 'image/gif', '.svg': 'image/svg+xml', '.pdf': 'application/pdf', '.md': 'text/plain; charset=utf-8' };
 const server = http.createServer((req, res) => {
-  let u = decodeURIComponent((req.url || '/').split('?')[0]);
+  let u;
+  try { u = decodeURIComponent((req.url || '/').split('?')[0]); } catch (e) { res.writeHead(400); res.end(); return; } // un % mal formado ya no tumba el puente
   if (u.endsWith('/')) u += 'index.html';
   const f = path.resolve(ROOT, '.' + u);
   if (!f.startsWith(ROOT + path.sep) && f !== ROOT) { res.writeHead(403); res.end(); return; }
@@ -175,6 +202,12 @@ function parseFrames(c) {
   }
 }
 server.on('upgrade', (req, sock) => {
+  const origen = req.headers.origin;
+  if (!origenConfiable(origen, req.headers.host)) {
+    console.warn(`rechazada una página de ${origen} (agrega --origen ${origen} si es tuya)`);
+    sock.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
+    return;
+  }
   const key = req.headers['sec-websocket-key'];
   if (!key || String(req.headers.upgrade || '').toLowerCase() !== 'websocket') { sock.destroy(); return; }
   const acc = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
@@ -189,12 +222,12 @@ server.on('upgrade', (req, sock) => {
 });
 server.on('error', e => { console.error(`no pude abrir el puerto ${A.ws}:`, e.message); process.exit(1); });
 
-server.listen(+A.ws, () => {
+server.listen(+A.ws, A.local ? '127.0.0.1' : undefined, () => {
   const ips = [];
   for (const list of Object.values(os.networkInterfaces())) for (const n of list || [])
     if (n.family === 'IPv4' && !n.internal) ips.push(n.address);
   console.log('\nFonoestratonika — puente OSC ⇄ WebSocket');
-  console.log(`  app:          http://localhost:${A.ws}` + ips.map(ip => `   http://${ip}:${A.ws}`).join(''));
+  console.log(`  app:          http://localhost:${A.ws}` + (A.local ? '   (solo esta computadora)' : ips.map(ip => `   http://${ip}:${A.ws}`).join('')));
   console.log(`  OSC sale a:   ${targets.map(t => t.host + ':' + t.port).join(', ') || '(ninguno)'}`);
   console.log(`  OSC entra en: puerto ${A.in}`);
   console.log('  ctrl+c para cerrar\n');
